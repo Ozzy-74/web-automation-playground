@@ -1,5 +1,6 @@
 import { test } from "../fixtures/fixtures"
 import { Page, expect } from "@playwright/test"
+import path from "node:path"
 import { VercelHomePage } from "../pages/Home"
 
 test.describe("Vercel app UI actions", () => {
@@ -131,13 +132,13 @@ test.describe("Vercel app UI actions", () => {
         await vercelHomePage.fileUpload()
 
         const afterFileUploadMessage =await page.locator("#singleFileStatus").allInnerTexts()
-        expect(afterFileUploadMessage).toContain("Single file selected: 1.jpeg, Size: 820150 bytes, Type: image/jpeg")
+        expect(afterFileUploadMessage).toContain("Single file selected: 1.jpeg, Size: 16645 bytes, Type: image/jpeg")
 
         // Upload multiple files and verify their metadata.
         await vercelHomePage.multipleUpload()
 
         await expect(page.locator("#multipleFilesStatus")).toHaveText(
-            /^Multiple files selected:\s*1\.jpeg, Size: 820150 bytes, Type: image\/jpeg\s*2\.jpeg, Size: 843918 bytes, Type: image\/jpeg\s*3\.jpeg, Size: 795707 bytes, Type: image\/jpeg$/,
+            /^Multiple files selected:\s*1\.jpeg, Size: 16645 bytes, Type: image\/jpeg\s*2\.jpeg, Size: 19171 bytes, Type: image\/jpeg\s*3\.jpeg, Size: 19919 bytes, Type: image\/jpeg$/,
         )
     
         // Download a file and verify the opened PDF.
@@ -164,7 +165,7 @@ test.describe("Vercel app UI actions", () => {
         await expect(textInput).toHaveValue("Playwright")
         await checkBox.check()
         await expect(checkBox).toBeChecked()
-        await chooseFile.setInputFiles("Automate Actions\\test data\\1.jpeg")
+        await chooseFile.setInputFiles(path.resolve(__dirname, "../test data/1.jpeg"))
         await expect(chooseFile).toHaveValue(/1.jpeg/)
         await expect(youtube).toBeVisible()
 
@@ -230,6 +231,8 @@ test.describe("Vercel app UI actions", () => {
         const {docs,mcp} = await vercelHomePage.iFrameExternal()
         await expect(docs).toBeVisible()
         await expect(mcp).toBeVisible()
+
+        await page.close()
 
     })
 
